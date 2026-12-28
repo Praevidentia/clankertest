@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "dodgeroll",
+  "version": "${version}",
+  "name": "Dodge Roll",
+  "description": "Press R to roll, with invincibility frames.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.example.dodgeroll.DodgeRoll"],
+    "client": ["com.example.dodgeroll.client.DodgeRollClient"]
+  },
+  "mixins": [{ "config": "dodgeroll.client.mixins.json", "environment": "client" }],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
