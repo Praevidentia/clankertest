@@ -1,7 +1,0 @@
-{
-  "required": true,
-  "package": "com.example.dodgeroll.client.mixin",
-  "compatibilityLevel": "JAVA_25",
-  "client": ["AvatarRendererMixin"],
-  "injectors": { "defaultRequire": 1 }
-}
