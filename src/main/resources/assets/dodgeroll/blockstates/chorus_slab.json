@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "dodgeroll:block/chorus_slab"
+  },
+  "type=top": {
+   "model": "dodgeroll:block/chorus_slab_top"
+  },
+  "type=double": {
+   "model": "dodgeroll:block/chorus_planks"
+  }
+ }
+}

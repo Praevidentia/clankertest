@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/inner_stairs",
+ "textures": {
+  "bottom": "dodgeroll:block/chorus_planks",
+  "top": "dodgeroll:block/chorus_planks",
+  "side": "dodgeroll:block/chorus_planks"
+ }
+}
