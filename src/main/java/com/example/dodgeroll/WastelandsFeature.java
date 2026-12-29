@@ -1,0 +1,95 @@
+package com.example.dodgeroll;
+
+import com.mojang.serialization.MapCodec;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChorusFlowerBlock;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.Feature;
+
+/** Turns the islands to Void Sludge and decorates them. Runs once per chunk, after everything else. */
+public record WastelandsFeature() implements Feature {
+    static final MapCodec<WastelandsFeature> CODEC = MapCodec.unit(new WastelandsFeature());
+    private static final int END_STONE_LAYERS = 2; // left at the very bottom of each island
+
+    @Override
+    public MapCodec<WastelandsFeature> codec() {
+        return CODEC;
+    }
+
+    @Override
+    public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+        int minX = origin.getX() & ~15;
+        int minZ = origin.getZ() & ~15;
+        coverInSludge(level, minX, minZ);
+
+        if (random.nextFloat() < 0.3F) boulder(level, random, surface(level, random, minX, minZ));
+        for (int i = 0; i < 2; i++) { // about three times as many trees as elsewhere
+            BlockPos base = surface(level, random, minX, minZ);
+            if (base != null && random.nextBoolean()) new ChorusTreeFeature().place(level, generator, random, base);
+        }
+        if (random.nextFloat() < 0.1F) chorusPlant(level, random, surface(level, random, minX, minZ));
+        if (random.nextFloat() < 0.5F) spikes(level, random, surface(level, random, minX, minZ));
+        return true;
+    }
+
+    private void coverInSludge(WorldGenLevel level, int minX, int minZ) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = minX; x < minX + 16; x++) {
+            for (int z = minZ; z < minZ + 16; z++) {
+                if (!level.getBiome(pos.set(x, 64, z)).is(Wastelands.BIOME)) continue;
+                int run = 0;
+                for (int y = level.getMinY(); y < level.getMinY() + 180; y++) {
+                    boolean stone = level.getBlockState(pos.set(x, y, z)).is(Blocks.END_STONE);
+                    run = stone ? run + 1 : 0;
+                    if (run > END_STONE_LAYERS) level.setBlock(pos, ModItems.VOID_SLUDGE.defaultBlockState(), 2);
+                }
+            }
+        }
+    }
+
+    /** A free spot on top of the sludge, or null. */
+    private BlockPos surface(WorldGenLevel level, RandomSource random, int minX, int minZ) {
+        int x = minX + random.nextInt(16);
+        int z = minZ + random.nextInt(16);
+        BlockPos pos = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
+        return onSludge(level, pos) ? pos : null;
+    }
+
+    private boolean onSludge(WorldGenLevel level, BlockPos pos) {
+        return level.isEmptyBlock(pos) && level.getBlockState(pos.below()).is(ModItems.VOID_SLUDGE)
+                && level.getBiome(pos).is(Wastelands.BIOME);
+    }
+
+    private void boulder(WorldGenLevel level, RandomSource random, BlockPos center) {
+        if (center == null) return;
+        double radius = 1.5 + random.nextDouble() * 2;
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-4, -3, -4), center.offset(4, 4, 4))) {
+            if (Math.sqrt(pos.distSqr(center)) > radius + random.nextDouble() * 0.6) continue;
+            if (level.isEmptyBlock(pos) || level.getBlockState(pos).is(ModItems.VOID_SLUDGE)) {
+                boolean rich = random.nextFloat() < 0.15F;
+                level.setBlock(pos, (rich ? ModItems.RICH_GRIMSLATE : ModItems.GRIMSLATE).defaultBlockState(), 2);
+            }
+        }
+    }
+
+    private void chorusPlant(WorldGenLevel level, RandomSource random, BlockPos base) {
+        if (base == null) return;
+        // Chorus plants need End Stone to stay alive.
+        level.setBlock(base.below(), Blocks.END_STONE.defaultBlockState(), 2);
+        ChorusFlowerBlock.generatePlant(level, base, random, 8);
+    }
+
+    private void spikes(WorldGenLevel level, RandomSource random, BlockPos center) {
+        if (center == null) return;
+        int tries = 6 + random.nextInt(8);
+        for (int i = 0; i < tries; i++) {
+            BlockPos pos = center.offset(random.nextInt(5) - 2, random.nextInt(3) - 1, random.nextInt(5) - 2);
+            if (onSludge(level, pos)) level.setBlock(pos, ModItems.SLUDGE_SPIKES.defaultBlockState(), 2);
+        }
+    }
+}
