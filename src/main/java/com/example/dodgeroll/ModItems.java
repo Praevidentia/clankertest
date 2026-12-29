@@ -164,7 +164,12 @@ public final class ModItems {
     public static final Item DECIMATOR = register("decimator", DecimatorItem::new,
             new Item.Properties().durability(384));
 
+    public static final Item OVERCHARGED_VOID_CRYSTAL = register("overcharged_void_crystal", Item::new,
+            new Item.Properties());
+
     static void register() {
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS)
+                .register(tab -> tab.accept(OVERCHARGED_VOID_CRYSTAL));
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS)
                 .register(tab -> tab.accept(CHORUS_MEAL));
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT)

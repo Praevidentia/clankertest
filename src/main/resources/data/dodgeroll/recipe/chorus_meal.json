@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "BWB",
+  "WMW",
+  "BWB"
+ ],
+ "key": {
+  "B": "dodgeroll:chorus_buds",
+  "W": "dodgeroll:chorus_wart_block",
+  "M": "minecraft:bone_meal"
+ },
+ "result": {
+  "id": "dodgeroll:chorus_meal"
+ }
+}

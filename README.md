@@ -47,3 +47,4 @@ Also: floating obsidian high in the End, Chorus Buds (plant in Void Sludge), and
 
 ## Latest
 Chorus Meal fully grows plants. Chorus Roots are climbable (they prick). Decimator: hold 2/4/6 s, one Void Crystal per shot.
+Overcharged Void Crystal: full 6 s charge, 50 hearts, explosion and fire, 60 s cooldown.
