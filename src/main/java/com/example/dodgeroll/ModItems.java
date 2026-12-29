@@ -113,7 +113,43 @@ public final class ModItems {
     public static final Block VOID_CRYSTAL_ORE = registerBlock("void_crystal_ore");
     public static final Block VOID_CRYSTAL_BLOCK = registerBlock("void_crystal_block");
 
+    // Grimslate hardness 25: a stone pickaxe takes as long as a diamond pickaxe does on obsidian.
+    public static final Block GRIMSLATE = registerTerrain("grimslate", Block::new, BlockBehaviour.Properties.of()
+            .strength(25.0F, 6.0F).sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops());
+    // Half as tough as regular Grimslate. Drops Grimslate plus one bonus.
+    public static final Block RICH_GRIMSLATE = registerTerrain("rich_grimslate", props -> new Block(props) {
+        @Override
+        protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+            var random = params.getLevel().getRandom();
+            int roll = random.nextInt(100);
+            ItemStack bonus = roll < 40 ? new ItemStack(Items.EMERALD, 3 + random.nextInt(2))   // 40%
+                    : roll < 70 ? new ItemStack(Items.AMETHYST_SHARD, 1 + random.nextInt(2))    // 30%
+                    : roll < 90 ? new ItemStack(Items.LAPIS_LAZULI, 5 + random.nextInt(2))      // 20%
+                    : new ItemStack(Items.DIAMOND, 1 + random.nextInt(2));                      // 10%
+            return List.of(new ItemStack(GRIMSLATE), bonus);
+        }
+    }, BlockBehaviour.Properties.of()
+            .strength(12.5F, 6.0F).sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops());
+    public static final Block VOID_SLUDGE = registerTerrain("void_sludge", VoidSludgeBlock::new,
+            BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.MUD));
+    public static final Block SLUDGE_SPIKES = registerTerrain("sludge_spikes", SludgeSpikesBlock::new,
+            BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.MUD).noOcclusion());
+
+    private static Block registerTerrain(String name, Function<BlockBehaviour.Properties, Block> factory,
+            BlockBehaviour.Properties properties) {
+        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, DodgeRoll.id(name));
+        Block block = Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(properties.setId(key)));
+        register(name, props -> new BlockItem(block, props), new Item.Properties().useBlockDescriptionPrefix());
+        return block;
+    }
+
     static void register() {
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(tab -> {
+            tab.accept(VOID_SLUDGE);
+            tab.accept(SLUDGE_SPIKES);
+            tab.accept(GRIMSLATE);
+            tab.accept(RICH_GRIMSLATE);
+        });
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS)
                 .register(tab -> tab.insertAfter(Blocks.ANCIENT_DEBRIS, VOID_CRYSTAL_ORE));
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS)

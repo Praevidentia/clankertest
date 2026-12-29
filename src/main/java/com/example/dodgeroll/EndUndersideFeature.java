@@ -55,8 +55,14 @@ public record EndUndersideFeature() implements Feature {
     }
 
     /** The lowest block of a solid island in this column, or MIN_VALUE if there's none. */
-    private int underside(WorldGenLevel level, int x, int z) {
+    private int underside(WorldGenLevel level, int x, int z, int minX, int minZ) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        // Both cracks and clusters rely on this, so the Wastelands get neither.
+        // Biome lookups are fuzzed by a few blocks, so keep them well inside the neighboring chunks,
+        // or world generation asks for a chunk it doesn't have and crashes.
+        int biomeX = Math.clamp(x, minX - 14, minX + 29);
+        int biomeZ = Math.clamp(z, minZ - 14, minZ + 29);
+        if (level.getBiome(pos.set(biomeX, 64, biomeZ)).is(Wastelands.BIOME)) return Integer.MIN_VALUE;
         int solid = 0;
         for (int y = level.getMinY(); y < level.getMinY() + 128; y++) {
             // Six in a row, so small floating clusters aren't mistaken for an island.
@@ -96,7 +102,7 @@ public record EndUndersideFeature() implements Feature {
         boolean carved = false;
         for (Map.Entry<BlockPos, Integer> column : columns.entrySet()) {
             int cx = column.getKey().getX(), cz = column.getKey().getZ();
-            int bottom = underside(level, cx, cz);
+            int bottom = underside(level, cx, cz, minX, minZ);
             if (bottom == Integer.MIN_VALUE) continue;
             for (int y = bottom; y < bottom + column.getValue(); y++) {
                 BlockPos pos = new BlockPos(cx, y, cz);
@@ -114,7 +120,7 @@ public record EndUndersideFeature() implements Feature {
     private boolean cluster(WorldGenLevel level, RandomSource random, int minX, int minZ) {
         int x = minX + random.nextInt(16);
         int z = minZ + random.nextInt(16);
-        int bottom = underside(level, x, z);
+        int bottom = underside(level, x, z, minX, minZ);
         if (bottom == Integer.MIN_VALUE) return false;
         BlockPos center = new BlockPos(x, bottom - 7 - random.nextInt(8), z);
 

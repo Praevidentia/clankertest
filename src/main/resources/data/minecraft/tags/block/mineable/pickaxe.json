@@ -2,6 +2,8 @@
  "values": [
   "dodgeroll:parium_block",
   "dodgeroll:void_crystal_ore",
-  "dodgeroll:void_crystal_block"
+  "dodgeroll:void_crystal_block",
+  "dodgeroll:grimslate",
+  "dodgeroll:rich_grimslate"
  ]
 }

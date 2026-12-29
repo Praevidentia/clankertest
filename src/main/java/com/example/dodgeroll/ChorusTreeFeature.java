@@ -49,7 +49,9 @@ public record ChorusTreeFeature() implements Feature {
             int z = origin.getZ() + random.nextInt(16);
             base = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
         }
-        if (!level.getBlockState(base.below()).is(Blocks.END_STONE) || !level.isEmptyBlock(base)) return false;
+        boolean soil = level.getBlockState(base.below()).is(Blocks.END_STONE)
+                || level.getBlockState(base.below()).is(ModItems.VOID_SLUDGE);
+        if (!soil || !level.isEmptyBlock(base)) return false;
 
         BlockPos top = grow(level, base, Direction.UP, 3 + random.nextInt(3));
         branch(level, random, top, 2);

@@ -44,6 +44,7 @@ public class DodgeRoll implements ModInitializer {
         PariumField.register();
         ChorusTreeFeature.register();
         EndUndersideFeature.register();
+        Wastelands.register();
         Finisher.register();
         PayloadTypeRegistry.serverboundPlay().register(RollRequestPayload.TYPE, RollRequestPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(RollStartPayload.TYPE, RollStartPayload.CODEC);

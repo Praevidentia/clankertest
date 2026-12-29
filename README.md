@@ -39,3 +39,6 @@ Also: Chorus Wood, stripped log and wood (use an axe), door and trapdoor.
 
 ## Void Crystals
 New End chunks have cracked undersides and floating End Stone holding rare Void Crystal Ore (diamond pickaxe). 9 crystals make a block, and Parium and Void Crystal blocks can be turned back into 9.
+
+## End Wastelands
+New End biome (/locate biome dodgeroll:end_wastelands): Void Sludge, grimslate boulders, sludge spikes, more chorus trees, endermites only. Extra islands generate high and low in the outer End.
