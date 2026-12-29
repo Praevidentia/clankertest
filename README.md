@@ -1,13 +1,38 @@
 # Dodge Roll (Fabric, Minecraft 26.3)
 
-Press R to roll (rebindable under Controls). I-frames for 0.6 s, cooldown 3 s.
+Press R to roll (rebindable under Controls). The camera somersaults in first person. I-frames for 0.6 s, cooldown 3 s.
 
 ## Build (JDK 25 required)
 1. With Gradle installed: `gradle wrapper --gradle-version 9.6.0`
    (or copy gradlew, gradlew.bat and gradle/ from the Fabric example mod).
 2. `./gradlew build`  (Windows: `gradlew.bat build`)
-3. Put build/libs/dodgeroll-1.0.0.jar and Fabric API in your mods folder.
+3. Put build/libs/dodgeroll-1.0.8.jar and Fabric API in your mods folder.
 
 Test in-game with `./gradlew runClient`. On a server, install it on both sides.
 
 Tuning: ROLL_TICKS / COOLDOWN_TICKS in DodgeRoll.java, SPEED in DodgeRollClient.java.
+
+## Wall run
+Hold jump next to a wall while airborne (2 s max). Let go to launch away. The same side cannot be reused until you land or use a different one.
+
+## Landing roll
+Press R just as you land from a 4-15 block fall to roll and take no fall damage (needs the roll off cooldown).
+
+## Parry
+Holding a sword and no shield, right-click just before a projectile hits you to send it back.
+
+## Parium
+2 emeralds + 2 diamonds (shapeless) = Parium. Sword: 2 Parium above a stick. Parrying with it hits the shooter instantly.
+
+## Block of Parium
+9 Parium. Moving projectiles within 3 blocks vanish and hit whoever fired them.
+
+Parrying costs a sword 3 durability (Parium Sword: 1). Blocks of Parium show a green forcefield.
+
+## Chorus trees
+Generate in newly explored End highlands and midlands. Test with /place feature dodgeroll:chorus_tree while on end stone.
+
+## Finisher
+Hit a mob or player 3+ times with a weapon, get it to half health, then kill it with an axe crit. Press G with an axe, sword, spear, trident, mace, bow or crossbow to finish it (+20% XP, 30% chance of extra loot) or left-click to kill it. Wall running now lasts 3 s.
+
+Also: Chorus Wood, stripped log and wood (use an axe), door and trapdoor.

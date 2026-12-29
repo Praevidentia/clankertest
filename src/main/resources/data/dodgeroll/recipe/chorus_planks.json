@@ -1,1 +1,11 @@
-{"type":"minecraft:crafting_shapeless","category":"building","ingredients":["dodgeroll:chorus_log"],"result":{"id":"dodgeroll:chorus_planks","count":4}}
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "building",
+ "ingredients": [
+  "#dodgeroll:chorus_logs"
+ ],
+ "result": {
+  "id": "dodgeroll:chorus_planks",
+  "count": 4
+ }
+}

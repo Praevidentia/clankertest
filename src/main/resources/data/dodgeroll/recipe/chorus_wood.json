@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "PP",
+  "PP"
+ ],
+ "key": {
+  "P": "dodgeroll:chorus_log"
+ },
+ "result": {
+  "id": "dodgeroll:chorus_wood",
+  "count": 3
+ }
+}

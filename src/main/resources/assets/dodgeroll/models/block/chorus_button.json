@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:block/button",
+ "textures": {
+  "texture": "dodgeroll:block/chorus_planks"
+ }
+}
