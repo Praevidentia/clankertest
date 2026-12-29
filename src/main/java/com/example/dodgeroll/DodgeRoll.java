@@ -43,6 +43,7 @@ public class DodgeRoll implements ModInitializer {
         Parry.register();
         PariumField.register();
         ChorusTreeFeature.register();
+        Finisher.register();
         PayloadTypeRegistry.serverboundPlay().register(RollRequestPayload.TYPE, RollRequestPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(RollStartPayload.TYPE, RollStartPayload.CODEC);
 
@@ -122,6 +123,7 @@ public class DodgeRoll implements ModInitializer {
     private static boolean startRoll(ServerPlayer player) {
         long now = player.level().getGameTime();
         Long last = LAST_ROLL.get(player.getUUID());
+        if (Finisher.isPerforming(player)) return false;
         if (last != null && now - last < COOLDOWN_TICKS) return false;
         LAST_ROLL.put(player.getUUID(), now);
 

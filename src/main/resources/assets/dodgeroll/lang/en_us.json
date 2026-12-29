@@ -1,9 +1,21 @@
 {
-  "key.category.dodgeroll.main": "Dodge Roll",
-  "key.dodgeroll.roll": "Roll",
-  "item.dodgeroll.parium": "Parium",
-  "item.dodgeroll.parium_sword": "Parium Sword",
-  "block.dodgeroll.parium_block": "Block of Parium",
-  "block.dodgeroll.chorus_log": "Chorus Log",
-  "block.dodgeroll.chorus_planks": "Chorus Planks"
+ "key.category.dodgeroll.main": "Dodge Roll",
+ "key.dodgeroll.roll": "Roll",
+ "item.dodgeroll.parium": "Parium",
+ "item.dodgeroll.parium_sword": "Parium Sword",
+ "block.dodgeroll.parium_block": "Block of Parium",
+ "block.dodgeroll.chorus_log": "Chorus Log",
+ "block.dodgeroll.chorus_planks": "Chorus Planks",
+ "block.dodgeroll.chorus_stairs": "Chorus Stairs",
+ "block.dodgeroll.chorus_slab": "Chorus Slab",
+ "block.dodgeroll.chorus_fence": "Chorus Fence",
+ "block.dodgeroll.chorus_fence_gate": "Chorus Fence Gate",
+ "block.dodgeroll.chorus_pressure_plate": "Chorus Pressure Plate",
+ "block.dodgeroll.chorus_button": "Chorus Button",
+ "key.dodgeroll.finisher": "Finisher",
+ "block.dodgeroll.chorus_wood": "Chorus Wood",
+ "block.dodgeroll.stripped_chorus_log": "Stripped Chorus Log",
+ "block.dodgeroll.stripped_chorus_wood": "Stripped Chorus Wood",
+ "block.dodgeroll.chorus_trapdoor": "Chorus Trapdoor",
+ "block.dodgeroll.chorus_door": "Chorus Door"
 }

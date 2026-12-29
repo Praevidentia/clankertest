@@ -41,6 +41,8 @@ public class DodgeRollClient implements ClientModInitializer {
         KeyMapping rollKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.dodgeroll.roll", InputConstants.Type.KEYBOARD, InputConstants.KEY_R, category));
 
+        FinisherClient.register(category);
+
         ClientPlayNetworking.registerGlobalReceiver(RollStartPayload.TYPE, (payload, context) -> {
             ROLLS.put(payload.entityId(), ticks);
             LocalPlayer player = context.client().player;

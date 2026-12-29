@@ -1,1 +1,17 @@
-{"values":["dodgeroll:chorus_log","dodgeroll:chorus_planks"]}
+{
+ "values": [
+  "dodgeroll:chorus_log",
+  "dodgeroll:chorus_planks",
+  "dodgeroll:chorus_stairs",
+  "dodgeroll:chorus_slab",
+  "dodgeroll:chorus_fence",
+  "dodgeroll:chorus_fence_gate",
+  "dodgeroll:chorus_pressure_plate",
+  "dodgeroll:chorus_button",
+  "dodgeroll:chorus_wood",
+  "dodgeroll:stripped_chorus_log",
+  "dodgeroll:stripped_chorus_wood",
+  "dodgeroll:chorus_trapdoor",
+  "dodgeroll:chorus_door"
+ ]
+}

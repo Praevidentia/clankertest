@@ -12,13 +12,14 @@ import net.minecraft.world.phys.Vec3;
 
 public final class WallRun {
     private static final int MIN_AIR_TICKS = 4;    // must be airborne this long first
-    private static final int MAX_RUN_TICKS = 40;   // 2 s per wall
+    private static final int MAX_RUN_TICKS = 60;   // 3 s, then you lose your grip
     private static final double RUN_SPEED = 0.28;
     private static final double SLIDE_SPEED = 0.04;
     private static final double LAUNCH_AWAY = 0.35; // about 2-3 blocks
     private static final double LAUNCH_UP = 0.42;   // same as a normal jump
 
     private static int airTicks, runTicks;
+    private static boolean gripLost;   // until jump is released or you land
     private static Direction wall;     // wall being run on, or null
     private static Direction lastWall; // can't be reused until landing or using another
 
@@ -29,6 +30,7 @@ public final class WallRun {
     private static void reset() {
         airTicks = runTicks = 0;
         wall = lastWall = null;
+        gripLost = false;
     }
 
     private static void tick(Minecraft client) {
@@ -54,9 +56,10 @@ public final class WallRun {
 
         if (!client.options.keyJump.isDown()) {
             if (wall != null) launch(player);
+            gripLost = false;
             return;
         }
-        if (airTicks < MIN_AIR_TICKS || DodgeRollClient.progress(player.getId(), 0) >= 0) {
+        if (gripLost || airTicks < MIN_AIR_TICKS || DodgeRollClient.progress(player.getId(), 0) >= 0) {
             wall = null;
             return;
         }
@@ -73,6 +76,7 @@ public final class WallRun {
         }
         if (wall == null) return;
         if (++runTicks > MAX_RUN_TICKS) {
+            gripLost = true;
             wall = null;
             return;
         }

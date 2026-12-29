@@ -1,6 +1,26 @@
 package com.example.dodgeroll;
 
 import java.util.function.Function;
+import net.fabricmc.fabric.api.item.v1.BlockTransformerHelper;
+import net.minecraft.world.item.DoubleHighBlockItem;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import java.util.List;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.PressurePlateBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.block.state.properties.WoodType;
+import net.minecraft.world.level.storage.loot.LootParams;
 
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
@@ -41,6 +61,46 @@ public final class ModItems {
     public static final Block CHORUS_LOG = registerWood("chorus_log", RotatedPillarBlock::new);
     public static final Block CHORUS_PLANKS = registerWood("chorus_planks", Block::new);
 
+    public static final Block CHORUS_STAIRS = registerWood("chorus_stairs",
+            props -> new StairBlock(CHORUS_PLANKS.defaultBlockState(), props));
+    public static final Block CHORUS_SLAB = registerWood("chorus_slab", props -> new SlabBlock(props) {
+        @Override
+        protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+            List<ItemStack> drops = super.getDrops(state, params);
+            if (state.getValue(SlabBlock.TYPE) == SlabType.DOUBLE) drops.forEach(stack -> stack.setCount(2));
+            return drops;
+        }
+    });
+    public static final Block CHORUS_FENCE = registerWood("chorus_fence", FenceBlock::new);
+    public static final Block CHORUS_FENCE_GATE = registerWood("chorus_fence_gate",
+            props -> new FenceGateBlock(WoodType.OAK, props));
+    public static final Block CHORUS_PRESSURE_PLATE = registerWood("chorus_pressure_plate",
+            props -> new PressurePlateBlock(BlockSetType.OAK, props.noCollision()));
+    public static final Block CHORUS_BUTTON = registerWood("chorus_button",
+            props -> new ButtonBlock(BlockSetType.OAK, 30, props.noCollision()));
+
+    public static final Block CHORUS_WOOD = registerWood("chorus_wood", RotatedPillarBlock::new);
+    public static final Block STRIPPED_CHORUS_LOG = registerWood("stripped_chorus_log", RotatedPillarBlock::new);
+    public static final Block STRIPPED_CHORUS_WOOD = registerWood("stripped_chorus_wood", RotatedPillarBlock::new);
+    public static final Block CHORUS_TRAPDOOR = registerWood("chorus_trapdoor",
+            props -> new TrapDoorBlock(BlockSetType.OAK, props.noOcclusion()));
+    public static final Block CHORUS_DOOR = registerDoor("chorus_door");
+
+    /** Doors use a two-block item and only drop from their lower half. */
+    private static Block registerDoor(String name) {
+        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, DodgeRoll.id(name));
+        Block block = Registry.register(BuiltInRegistries.BLOCK, key, new DoorBlock(BlockSetType.OAK,
+                BlockBehaviour.Properties.of().setId(key).strength(3.0F).sound(SoundType.WOOD).noOcclusion()) {
+            @Override
+            protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+                return state.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER
+                        ? super.getDrops(state, params) : List.of();
+            }
+        });
+        register(name, props -> new DoubleHighBlockItem(block, props), new Item.Properties().useBlockDescriptionPrefix());
+        return block;
+    }
+
     private static Block registerWood(String name, Function<BlockBehaviour.Properties, Block> factory) {
         ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, DodgeRoll.id(name));
         Block block = Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(
@@ -50,13 +110,16 @@ public final class ModItems {
     }
 
     static void register() {
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS)
-                .register(tab -> {
-                    tab.accept(CHORUS_LOG);
-                    tab.accept(CHORUS_PLANKS);
-                });
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS)
-                .register(tab -> tab.accept(PARIUM_BLOCK));
+        BlockTransformerHelper.registerStripping(CHORUS_LOG, STRIPPED_CHORUS_LOG);
+        BlockTransformerHelper.registerStripping(CHORUS_WOOD, STRIPPED_CHORUS_WOOD);
+
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(tab -> {
+            tab.insertAfter(Blocks.EMERALD_BLOCK, PARIUM_BLOCK);
+            // With the other wood types, after the warped set.
+            tab.insertAfter(Items.WARPED_BUTTON, CHORUS_LOG, CHORUS_WOOD,
+                    STRIPPED_CHORUS_LOG, STRIPPED_CHORUS_WOOD, CHORUS_PLANKS, CHORUS_STAIRS, CHORUS_SLAB,
+                    CHORUS_FENCE, CHORUS_FENCE_GATE, CHORUS_DOOR, CHORUS_TRAPDOOR, CHORUS_PRESSURE_PLATE, CHORUS_BUTTON);
+        });
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS)
                 .register(tab -> tab.accept(PARIUM));
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT)
