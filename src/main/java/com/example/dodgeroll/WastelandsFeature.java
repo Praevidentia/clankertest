@@ -8,7 +8,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChorusFlowerBlock;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
 /** Turns the islands to Void Sludge and decorates them. Runs once per chunk, after everything else. */
@@ -27,13 +26,13 @@ public record WastelandsFeature() implements Feature {
         int minZ = origin.getZ() & ~15;
         coverInSludge(level, minX, minZ);
 
-        if (random.nextFloat() < 0.3F) boulder(level, random, surface(level, random, minX, minZ));
-        for (int i = 0; i < 2; i++) { // about three times as many trees as elsewhere
+        if (random.nextFloat() < 0.75F) boulder(level, random, surface(level, random, minX, minZ));
+        for (int i = 0; i < 3; i++) {
             BlockPos base = surface(level, random, minX, minZ);
-            if (base != null && random.nextBoolean()) new ChorusTreeFeature().place(level, generator, random, base);
+            if (base != null) new ChorusTreeFeature().place(level, generator, random, base);
         }
-        if (random.nextFloat() < 0.1F) chorusPlant(level, random, surface(level, random, minX, minZ));
-        if (random.nextFloat() < 0.5F) spikes(level, random, surface(level, random, minX, minZ));
+        if (random.nextFloat() < 0.2F) chorusPlant(level, random, surface(level, random, minX, minZ));
+        for (int i = 0; i < 2; i++) spikes(level, random, surface(level, random, minX, minZ));
         return true;
     }
 
@@ -52,12 +51,22 @@ public record WastelandsFeature() implements Feature {
         }
     }
 
-    /** A free spot on top of the sludge, or null. */
+    /** A free spot on top of the sludge, or null if none turns up. */
     private BlockPos surface(WorldGenLevel level, RandomSource random, int minX, int minZ) {
-        int x = minX + random.nextInt(16);
-        int z = minZ + random.nextInt(16);
-        BlockPos pos = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
-        return onSludge(level, pos) ? pos : null;
+        // Much of a chunk can be void, so try several columns.
+        for (int attempt = 0; attempt < 16; attempt++) {
+            int x = minX + random.nextInt(16);
+            int z = minZ + random.nextInt(16);
+            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+            // Look down from the sky for the first block.
+            for (int y = level.getMinY() + 180; y > level.getMinY(); y--) {
+                if (level.isEmptyBlock(pos.set(x, y, z))) continue;
+                BlockPos above = pos.above();
+                if (onSludge(level, above)) return above;
+                break;
+            }
+        }
+        return null;
     }
 
     private boolean onSludge(WorldGenLevel level, BlockPos pos) {
@@ -67,7 +76,7 @@ public record WastelandsFeature() implements Feature {
 
     private void boulder(WorldGenLevel level, RandomSource random, BlockPos center) {
         if (center == null) return;
-        double radius = 1.5 + random.nextDouble() * 2;
+        double radius = 2 + random.nextDouble() * 2;
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-4, -3, -4), center.offset(4, 4, 4))) {
             if (Math.sqrt(pos.distSqr(center)) > radius + random.nextDouble() * 0.6) continue;
             if (level.isEmptyBlock(pos) || level.getBlockState(pos).is(ModItems.VOID_SLUDGE)) {

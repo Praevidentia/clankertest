@@ -25,7 +25,7 @@ final class Wastelands {
         feature("wastelands", WastelandsFeature.CODEC);
 
         // Highlands weight compared with vanilla's 1.0; its edges and barrens stay wasteland too.
-        TheEndBiomes.addHighlandsBiome(BIOME, 0.5);
+        TheEndBiomes.addHighlandsBiome(BIOME, 1.5);
         TheEndBiomes.addMidlandsBiome(BIOME, BIOME, 1.0);
         TheEndBiomes.addBarrensBiome(BIOME, BIOME, 1.0);
 
