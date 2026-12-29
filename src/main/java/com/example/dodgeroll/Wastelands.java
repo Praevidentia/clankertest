@@ -24,6 +24,10 @@ final class Wastelands {
         feature("floating_island", FloatingIslandFeature.CODEC);
         feature("wastelands", WastelandsFeature.CODEC);
 
+        feature("mega_chorus_tree", MegaChorusTreeFeature.CODEC);
+        feature("obsidian_chunk", ObsidianChunkFeature.CODEC);
+        WastelandsEvents.register();
+
         // Highlands weight compared with vanilla's 1.0; its edges and barrens stay wasteland too.
         TheEndBiomes.addHighlandsBiome(BIOME, 1.5);
         TheEndBiomes.addMidlandsBiome(BIOME, BIOME, 1.0);
@@ -33,6 +37,8 @@ final class Wastelands {
                 BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("endermite")), 10, 1, 3);
 
         add("floating_island", GenerationStep.Decoration.RAW_GENERATION, BiomeSelectors.includeByKey(
+                Biomes.END_HIGHLANDS, Biomes.END_MIDLANDS, Biomes.END_BARRENS, Biomes.SMALL_END_ISLANDS, BIOME));
+        add("obsidian_chunk", GenerationStep.Decoration.RAW_GENERATION, BiomeSelectors.includeByKey(
                 Biomes.END_HIGHLANDS, Biomes.END_MIDLANDS, Biomes.END_BARRENS, Biomes.SMALL_END_ISLANDS, BIOME));
         add("wastelands", GenerationStep.Decoration.TOP_LAYER_MODIFICATION, BiomeSelectors.includeByKey(BIOME));
     }

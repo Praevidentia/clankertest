@@ -42,3 +42,8 @@ New End chunks have cracked undersides and floating End Stone holding rare Void 
 
 ## End Wastelands
 New End biome (/locate biome dodgeroll:end_wastelands): Void Sludge, grimslate boulders, sludge spikes, more chorus trees, endermites only. Extra islands generate high and low in the outer End.
+
+Also: floating obsidian high in the End, Chorus Buds (plant in Void Sludge), and rare Mega Chorus Trees (/place feature dodgeroll:mega_chorus_tree).
+
+## Latest
+Chorus Meal fully grows plants. Chorus Roots are climbable (they prick). Decimator: hold 2/4/6 s, one Void Crystal per shot.

@@ -1,5 +1,8 @@
 package com.example.dodgeroll;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.mojang.serialization.MapCodec;
 
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
@@ -54,11 +57,32 @@ public record ChorusTreeFeature() implements Feature {
         if (!soil || !level.isEmptyBlock(base)) return false;
 
         BlockPos top = grow(level, base, Direction.UP, 3 + random.nextInt(3));
-        branch(level, random, top, 2);
+        branch(level, random, top, 2, new ArrayList<>());
         return true;
     }
 
-    private void branch(WorldGenLevel level, RandomSource random, BlockPos from, int depth) {
+    /** A tree grown from Chorus Buds: the same shape, with clusters of wart at the branch ends. */
+    static void growFromBuds(WorldGenLevel level, RandomSource random, BlockPos base) {
+        if (!level.isEmptyBlock(base.above())) return; // no room yet
+        level.setBlock(base, Blocks.AIR.defaultBlockState(), 2);
+        ChorusTreeFeature tree = new ChorusTreeFeature();
+        List<BlockPos> tips = new ArrayList<>();
+        BlockPos top = tree.grow(level, base, Direction.UP, 3 + random.nextInt(3));
+        tips.add(top);
+        tree.branch(level, random, top, 2, tips);
+
+        for (BlockPos tip : tips) {
+            for (BlockPos pos : BlockPos.betweenClosed(tip.offset(-1, 0, -1), tip.offset(1, 1, 1))) {
+                int away = Math.abs(pos.getX() - tip.getX()) + Math.abs(pos.getZ() - tip.getZ())
+                        + pos.getY() - tip.getY();
+                if (away > 2 || !level.isEmptyBlock(pos)) continue;
+                level.setBlock(pos, (random.nextFloat() < 0.12F
+                        ? ModItems.BUDDING_CHORUS_WART_BLOCK : ModItems.CHORUS_WART_BLOCK).defaultBlockState(), 2);
+            }
+        }
+    }
+
+    private void branch(WorldGenLevel level, RandomSource random, BlockPos from, int depth, List<BlockPos> tips) {
         if (depth == 0) return;
         int count = depth == 2 ? 2 + random.nextInt(2) : random.nextInt(3);
         Direction dir = Direction.Plane.HORIZONTAL.getRandomDirection(random);
@@ -66,7 +90,8 @@ public record ChorusTreeFeature() implements Feature {
             BlockPos elbow = grow(level, from.relative(dir), dir, 1 + random.nextInt(depth));
             // grow() returns the last log, so start the upward part just above it.
             BlockPos end = grow(level, elbow.above(), Direction.UP, 1 + random.nextInt(3));
-            branch(level, random, end, depth - 1);
+            tips.add(end);
+            branch(level, random, end, depth - 1, tips);
         }
     }
 

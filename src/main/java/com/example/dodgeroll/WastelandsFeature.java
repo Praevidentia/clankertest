@@ -13,6 +13,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 /** Turns the islands to Void Sludge and decorates them. Runs once per chunk, after everything else. */
 public record WastelandsFeature() implements Feature {
     static final MapCodec<WastelandsFeature> CODEC = MapCodec.unit(new WastelandsFeature());
+    private static final int MEGA_TREE_CHANCE = 100; // chunks
     private static final int END_STONE_LAYERS = 2; // left at the very bottom of each island
 
     @Override
@@ -25,6 +26,18 @@ public record WastelandsFeature() implements Feature {
         int minX = origin.getX() & ~15;
         int minZ = origin.getZ() & ~15;
         coverInSludge(level, minX, minZ);
+
+        // Rarely, a single Mega Chorus Tree takes the middle of a chunk.
+        if (random.nextInt(MEGA_TREE_CHANCE) == 0) {
+            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+            for (int y = level.getMinY() + 130; y > level.getMinY(); y--) {
+                if (level.isEmptyBlock(pos.set(minX + 8, y, minZ + 8))) continue;
+                if (onSludge(level, pos.above())) {
+                    return new MegaChorusTreeFeature().place(level, generator, random, pos.above().immutable());
+                }
+                break;
+            }
+        }
 
         if (random.nextFloat() < 0.75F) boulder(level, random, surface(level, random, minX, minZ));
         for (int i = 0; i < 3; i++) {

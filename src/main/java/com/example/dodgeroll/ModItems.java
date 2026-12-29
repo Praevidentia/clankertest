@@ -133,7 +133,7 @@ public final class ModItems {
     public static final Block VOID_SLUDGE = registerTerrain("void_sludge", VoidSludgeBlock::new,
             BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.MUD));
     public static final Block SLUDGE_SPIKES = registerTerrain("sludge_spikes", SludgeSpikesBlock::new,
-            BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.MUD).noOcclusion());
+            BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.MUD).noOcclusion().randomTicks());
 
     private static Block registerTerrain(String name, Function<BlockBehaviour.Properties, Block> factory,
             BlockBehaviour.Properties properties) {
@@ -143,7 +143,38 @@ public final class ModItems {
         return block;
     }
 
+    public static final Block CHORUS_WART_BLOCK = registerTerrain("chorus_wart_block", Block::new,
+            BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WART_BLOCK));
+    public static final Block CHORUS_ROOTS = registerTerrain("chorus_roots", Block::new,
+            BlockBehaviour.Properties.of().instabreak().sound(SoundType.ROOTS).noCollision().noOcclusion());
+    // The item for this block is what you plant.
+    public static final Block CHORUS_BUDS = registerTerrain("chorus_buds", ChorusBudsBlock::new,
+            BlockBehaviour.Properties.of().instabreak().sound(SoundType.CROP).noCollision().noOcclusion()
+                    .randomTicks());
+    public static final Block BUDDING_CHORUS_WART_BLOCK = registerTerrain("budding_chorus_wart_block",
+            props -> new Block(props) {
+                @Override
+                protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+                    int buds = 1 + params.getLevel().getRandom().nextInt(2);
+                    return List.of(new ItemStack(CHORUS_WART_BLOCK), new ItemStack(CHORUS_BUDS, buds));
+                }
+            }, BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WART_BLOCK));
+
+    public static final Item CHORUS_MEAL = register("chorus_meal", ChorusMealItem::new, new Item.Properties());
+    public static final Item DECIMATOR = register("decimator", DecimatorItem::new,
+            new Item.Properties().durability(384));
+
     static void register() {
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS)
+                .register(tab -> tab.accept(CHORUS_MEAL));
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT)
+                .register(tab -> tab.accept(DECIMATOR));
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(tab -> {
+            tab.accept(CHORUS_WART_BLOCK);
+            tab.accept(BUDDING_CHORUS_WART_BLOCK);
+            tab.accept(CHORUS_ROOTS);
+            tab.accept(CHORUS_BUDS);
+        });
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(tab -> {
             tab.accept(VOID_SLUDGE);
             tab.accept(SLUDGE_SPIKES);

@@ -25,5 +25,11 @@
  "block.dodgeroll.grimslate": "Grimslate",
  "block.dodgeroll.rich_grimslate": "Rich Grimslate",
  "block.dodgeroll.sludge_spikes": "Sludge Spikes",
- "biome.dodgeroll.end_wastelands": "End Wastelands"
+ "biome.dodgeroll.end_wastelands": "End Wastelands",
+ "block.dodgeroll.chorus_wart_block": "Chorus Wart Block",
+ "block.dodgeroll.budding_chorus_wart_block": "Budding Chorus Wart Block",
+ "block.dodgeroll.chorus_roots": "Chorus Roots",
+ "block.dodgeroll.chorus_buds": "Chorus Buds",
+ "item.dodgeroll.chorus_meal": "Chorus Meal",
+ "item.dodgeroll.decimator": "Decimator"
 }
