@@ -109,12 +109,20 @@ public final class ModItems {
         return block;
     }
 
+    public static final Item VOID_CRYSTAL = register("void_crystal", Item::new, new Item.Properties());
+    public static final Block VOID_CRYSTAL_ORE = registerBlock("void_crystal_ore");
+    public static final Block VOID_CRYSTAL_BLOCK = registerBlock("void_crystal_block");
+
     static void register() {
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS)
+                .register(tab -> tab.insertAfter(Blocks.ANCIENT_DEBRIS, VOID_CRYSTAL_ORE));
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS)
+                .register(tab -> tab.accept(VOID_CRYSTAL));
         BlockTransformerHelper.registerStripping(CHORUS_LOG, STRIPPED_CHORUS_LOG);
         BlockTransformerHelper.registerStripping(CHORUS_WOOD, STRIPPED_CHORUS_WOOD);
 
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(tab -> {
-            tab.insertAfter(Blocks.EMERALD_BLOCK, PARIUM_BLOCK);
+            tab.insertAfter(Blocks.EMERALD_BLOCK, PARIUM_BLOCK, VOID_CRYSTAL_BLOCK);
             // With the other wood types, after the warped set.
             tab.insertAfter(Items.WARPED_BUTTON, CHORUS_LOG, CHORUS_WOOD,
                     STRIPPED_CHORUS_LOG, STRIPPED_CHORUS_WOOD, CHORUS_PLANKS, CHORUS_STAIRS, CHORUS_SLAB,

@@ -1,1 +1,6 @@
-{"values":["dodgeroll:parium_block"]}
+{
+ "values": [
+  "dodgeroll:parium_block",
+  "dodgeroll:void_crystal_block"
+ ]
+}

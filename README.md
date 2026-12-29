@@ -36,3 +36,6 @@ Generate in newly explored End highlands and midlands. Test with /place feature 
 Hit a mob or player 3+ times with a weapon, get it to half health, then kill it with an axe crit. Press G with an axe, sword, spear, trident, mace, bow or crossbow to finish it (+20% XP, 30% chance of extra loot) or left-click to kill it. Wall running now lasts 3 s.
 
 Also: Chorus Wood, stripped log and wood (use an axe), door and trapdoor.
+
+## Void Crystals
+New End chunks have cracked undersides and floating End Stone holding rare Void Crystal Ore (diamond pickaxe). 9 crystals make a block, and Parium and Void Crystal blocks can be turned back into 9.

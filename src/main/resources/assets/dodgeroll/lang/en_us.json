@@ -17,5 +17,8 @@
  "block.dodgeroll.stripped_chorus_log": "Stripped Chorus Log",
  "block.dodgeroll.stripped_chorus_wood": "Stripped Chorus Wood",
  "block.dodgeroll.chorus_trapdoor": "Chorus Trapdoor",
- "block.dodgeroll.chorus_door": "Chorus Door"
+ "block.dodgeroll.chorus_door": "Chorus Door",
+ "item.dodgeroll.void_crystal": "Void Crystal",
+ "block.dodgeroll.void_crystal_ore": "Void Crystal Ore",
+ "block.dodgeroll.void_crystal_block": "Block of Void Crystal"
 }
