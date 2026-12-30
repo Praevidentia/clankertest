@@ -27,6 +27,9 @@ final class Wastelands {
         feature("mega_chorus_tree", MegaChorusTreeFeature.CODEC);
         feature("obsidian_chunk", ObsidianChunkFeature.CODEC);
         WastelandsEvents.register();
+        feature("end_ship", EndShipFeature.CODEC);
+        add("end_ship", GenerationStep.Decoration.SURFACE_STRUCTURES, BiomeSelectors.includeByKey(Biomes.THE_END,
+                Biomes.END_HIGHLANDS, Biomes.END_MIDLANDS, Biomes.END_BARRENS, Biomes.SMALL_END_ISLANDS, BIOME));
 
         // Highlands weight compared with vanilla's 1.0; its edges and barrens stay wasteland too.
         TheEndBiomes.addHighlandsBiome(BIOME, 1.5);

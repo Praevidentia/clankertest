@@ -27,6 +27,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -167,7 +169,15 @@ public final class ModItems {
     public static final Item OVERCHARGED_VOID_CRYSTAL = register("overcharged_void_crystal", Item::new,
             new Item.Properties());
 
+    // Diamond mining level and durability, iron speed.
+    private static final ToolMaterial VOID_MATERIAL = new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL,
+            1561, 6.0F, 2.0F, 14, TagKey.create(Registries.ITEM, DodgeRoll.id("void_tool_materials")));
+    public static final Item VOID_PICKAXE = register("void_pickaxe", VoidPickaxeItem::new,
+            new Item.Properties().pickaxe(VOID_MATERIAL, 1.0F, -2.8F));
+
     static void register() {
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
+                .register(tab -> tab.accept(VOID_PICKAXE));
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS)
                 .register(tab -> tab.accept(OVERCHARGED_VOID_CRYSTAL));
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS)
