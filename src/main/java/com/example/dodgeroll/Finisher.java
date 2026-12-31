@@ -118,8 +118,8 @@ final class Finisher {
             if (!(entity instanceof Mob || entity instanceof ServerPlayer)
                     || !(source.getEntity() instanceof ServerPlayer player)) return true;
 
-            Attack attack = attackOn(player, mob, source);
             LivingEntity mob = entity;
+            Attack attack = attackOn(player, mob, source);
             boolean earned = attack != null && attack.axeCrit()
                     && HITS.getOrDefault(key(player, mob), 0) >= HITS_NEEDED
                     && attack.healthBefore() <= mob.getMaxHealth() / 2
