@@ -175,7 +175,29 @@ public final class ModItems {
     public static final Item VOID_PICKAXE = register("void_pickaxe", VoidPickaxeItem::new,
             new Item.Properties().pickaxe(VOID_MATERIAL, 1.0F, -2.8F));
 
+    public static final Item UNREFINED_RUBY = register("unrefined_ruby", Item::new, new Item.Properties());
+    public static final Item RUBY = register("ruby", Item::new, new Item.Properties());
+    public static final Block METEORITE = registerTerrain("meteorite", Block::new, BlockBehaviour.Properties.of()
+            .strength(50.0F, 1200.0F).sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops());
+    public static final Block RUBY_BLOCK = registerTerrain("ruby_block", Block::new, BlockBehaviour.Properties.of()
+            .strength(5.0F, 6.0F).sound(SoundType.AMETHYST).requiresCorrectToolForDrops());
+    public static final Block UNREFINED_RUBY_BLOCK = registerTerrain("unrefined_ruby_block", props -> new Block(props) {
+        @Override
+        protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+            return List.of(new ItemStack(UNREFINED_RUBY, 4 + params.getLevel().getRandom().nextInt(2)));
+        }
+    }, BlockBehaviour.Properties.of().strength(5.0F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+
     static void register() {
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(tab -> {
+            tab.accept(UNREFINED_RUBY);
+            tab.accept(RUBY);
+        });
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(tab -> {
+            tab.accept(RUBY_BLOCK);
+            tab.accept(UNREFINED_RUBY_BLOCK);
+            tab.accept(METEORITE);
+        });
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
                 .register(tab -> tab.accept(VOID_PICKAXE));
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS)

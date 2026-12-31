@@ -27,6 +27,8 @@ final class Wastelands {
         feature("mega_chorus_tree", MegaChorusTreeFeature.CODEC);
         feature("obsidian_chunk", ObsidianChunkFeature.CODEC);
         WastelandsEvents.register();
+        feature("meteor_strike", MeteorStrikeFeature.CODEC);
+        add("meteor_strike", GenerationStep.Decoration.TOP_LAYER_MODIFICATION, BiomeSelectors.all());
         feature("sapphire_ore", SapphireOreFeature.CODEC);
         feature("end_ship", EndShipFeature.CODEC);
         add("end_ship", GenerationStep.Decoration.SURFACE_STRUCTURES, BiomeSelectors.includeByKey(Biomes.THE_END,

@@ -4,6 +4,21 @@
  "input": "minecraft:copper_helmet",
  "material": "dodgeroll:refined_sapphire",
  "result": {
-  "id": "dodgeroll:copper_helmet_sapphire"
+  "id": "minecraft:copper_helmet",
+  "components": {
+   "minecraft:equippable": {
+    "slot": "head",
+    "asset_id": "dodgeroll:copper_helmet_sapphire",
+    "equip_sound": "minecraft:item.armor.equip_copper"
+   },
+   "minecraft:item_model": "dodgeroll:copper_helmet_sapphire",
+   "minecraft:lore": [
+    {
+     "text": "Sapphire Implant",
+     "color": "blue",
+     "italic": false
+    }
+   ]
+  }
  }
 }

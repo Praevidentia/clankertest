@@ -4,6 +4,21 @@
  "input": "minecraft:diamond_helmet",
  "material": "dodgeroll:refined_sapphire",
  "result": {
-  "id": "dodgeroll:diamond_helmet_sapphire"
+  "id": "minecraft:diamond_helmet",
+  "components": {
+   "minecraft:equippable": {
+    "slot": "head",
+    "asset_id": "dodgeroll:diamond_helmet_sapphire",
+    "equip_sound": "minecraft:item.armor.equip_diamond"
+   },
+   "minecraft:item_model": "dodgeroll:diamond_helmet_sapphire",
+   "minecraft:lore": [
+    {
+     "text": "Sapphire Implant",
+     "color": "blue",
+     "italic": false
+    }
+   ]
+  }
  }
 }

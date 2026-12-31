@@ -1,7 +1,6 @@
 package com.example.dodgeroll;
 
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
 
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
@@ -15,10 +14,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.world.item.equipment.ArmorMaterials;
-import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -26,19 +21,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.storage.loot.LootParams;
 
-/** Sapphire ore, the gems, and helmets with a sapphire set into them. */
+/** Sapphire ore and the gems. Helmet implants are defined entirely by recipes. */
 final class Sapphires {
     static final Item SAPPHIRE = item("sapphire", Item::new, new Item.Properties());
     static final Item REFINED = item("refined_sapphire", Item::new, new Item.Properties());
     static final Block ORE = ore("sapphire_ore", 3.0F, SoundType.STONE);
     static final Block DEEPSLATE_ORE = ore("deepslate_sapphire_ore", 4.5F, SoundType.DEEPSLATE);
-
-    private static final List<Item> HELMETS = List.of(
-            helmet("copper", ArmorMaterials.COPPER, new Item.Properties()),
-            helmet("iron", ArmorMaterials.IRON, new Item.Properties()),
-            helmet("golden", ArmorMaterials.GOLD, new Item.Properties()),
-            helmet("diamond", ArmorMaterials.DIAMOND, new Item.Properties()),
-            helmet("netherite", ArmorMaterials.NETHERITE, new Item.Properties().fireResistant()));
 
     private static Item item(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, DodgeRoll.id(name));
@@ -58,15 +46,6 @@ final class Sapphires {
         return block;
     }
 
-    /** Same stats as the vanilla helmet, with its own worn texture. */
-    private static Item helmet(String metal, ArmorMaterial base, Item.Properties properties) {
-        String name = metal + "_helmet_sapphire";
-        ArmorMaterial material = new ArmorMaterial(base.durability(), Map.copyOf(base.defense()),
-                base.enchantmentValue(), base.equipSound(), base.toughness(), base.knockbackResistance(),
-                base.repairIngredient(), ResourceKey.create(EquipmentAssets.ROOT_ID, DodgeRoll.id(name)));
-        return item(name, Item::new, properties.humanoidArmor(material, ArmorType.HELMET));
-    }
-
     static void register() {
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES,
                 ResourceKey.create(Registries.PLACED_FEATURE, DodgeRoll.id("sapphire_ore")));
@@ -79,7 +58,5 @@ final class Sapphires {
             tab.accept(SAPPHIRE);
             tab.accept(REFINED);
         });
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT)
-                .register(tab -> HELMETS.forEach(tab::accept));
     }
 }

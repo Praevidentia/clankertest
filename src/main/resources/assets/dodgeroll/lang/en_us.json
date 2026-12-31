@@ -38,9 +38,9 @@
  "block.dodgeroll.deepslate_sapphire_ore": "Deepslate Sapphire Ore",
  "item.dodgeroll.sapphire": "Sapphire",
  "item.dodgeroll.refined_sapphire": "Refined Sapphire",
- "item.dodgeroll.copper_helmet_sapphire": "Sapphire Copper Helmet",
- "item.dodgeroll.iron_helmet_sapphire": "Sapphire Iron Helmet",
- "item.dodgeroll.golden_helmet_sapphire": "Sapphire Golden Helmet",
- "item.dodgeroll.diamond_helmet_sapphire": "Sapphire Diamond Helmet",
- "item.dodgeroll.netherite_helmet_sapphire": "Sapphire Netherite Helmet"
+ "item.dodgeroll.ruby": "Ruby",
+ "item.dodgeroll.unrefined_ruby": "Unrefined Ruby",
+ "block.dodgeroll.meteorite": "Meteorite",
+ "block.dodgeroll.ruby_block": "Block of Ruby",
+ "block.dodgeroll.unrefined_ruby_block": "Unrefined Ruby Block"
 }
