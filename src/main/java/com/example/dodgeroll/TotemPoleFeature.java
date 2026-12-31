@@ -48,7 +48,7 @@ public record TotemPoleFeature() implements Feature {
             wood = "oak"; // /place in any other biome
         }
 
-        StructureTemplate pole = level.getLevel().getStructureManager()
+        StructureTemplate pole = level.getLevel().getStructureTemplateManager()
                 .getOrCreate(DodgeRoll.id(wood + "totempole"));
         StructurePlaceSettings settings = new StructurePlaceSettings()
                 .setRotation(Rotation.getRandom(random)).setIgnoreEntities(true);

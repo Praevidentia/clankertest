@@ -45,7 +45,7 @@ public record EndShipFeature() implements Feature {
         }
 
         ServerLevel server = level.getLevel();
-        StructureTemplate ship = server.getStructureManager()
+        StructureTemplate ship = server.getStructureTemplateManager()
                 .getOrCreate(Identifier.withDefaultNamespace("end_city/ship"));
         StructurePlaceSettings settings = new StructurePlaceSettings().setIgnoreEntities(true);
         ship.placeInWorld(level, start, start, settings, random, 2);
