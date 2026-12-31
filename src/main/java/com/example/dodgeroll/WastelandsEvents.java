@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,10 +25,12 @@ final class WastelandsEvents {
     private static final int MAX_NEARBY = 8;
 
     static void register() {
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> SludgeSink.clear());
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerLevel level : server.getAllLevels()) {
                 spikes(level);
                 climbing(level);
+                SludgeSink.tick(level);
                 if (level.dimension() == Level.END && level.getGameTime() % SPAWN_INTERVAL == 0
                         && level.getDifficulty() != Difficulty.PEACEFUL) {
                     level.players().forEach(player -> spawnEndermite(level, player));

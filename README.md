@@ -49,3 +49,7 @@ Also: floating obsidian high in the End, Chorus Buds (plant in Void Sludge), and
 Chorus Meal fully grows plants. Chorus Roots are climbable (they prick). Decimator: hold 2/4/6 s, one Void Crystal per shot.
 Overcharged Void Crystal: full 6 s charge, 50 hearts, explosion and fire, 60 s cooldown.
 Lone End Ships (/place feature dodgeroll:end_ship) and the Void Pickaxe.
+Sapphires (below Y 21), sapphire helmets, sinking Endermen, spike crafting.
+Glowing eyes appear at night after 3 days without sleep.
+Fairy circles (/place feature dodgeroll:fairy_circle). Sapphires: deeper is better, 3x in lush caves.
+Cursed totem poles (/place feature dodgeroll:totem_pole).

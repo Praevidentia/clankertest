@@ -1,0 +1,9 @@
+{
+ "type": "minecraft:crafting_transmute",
+ "category": "equipment",
+ "input": "minecraft:diamond_helmet",
+ "material": "dodgeroll:refined_sapphire",
+ "result": {
+  "id": "dodgeroll:diamond_helmet_sapphire"
+ }
+}

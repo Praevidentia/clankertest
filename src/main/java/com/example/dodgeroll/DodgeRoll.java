@@ -40,8 +40,12 @@ public class DodgeRoll implements ModInitializer {
     @Override
     public void onInitialize() {
         ModItems.register();
+        Sapphires.register();
+        FairyCircles.register();
+        TotemPoles.register();
         PayloadTypeRegistry.clientboundPlay().register(BeamPayload.TYPE, BeamPayload.CODEC);
         Parry.register();
+        Insomnia.register();
         PariumField.register();
         ChorusTreeFeature.register();
         EndUndersideFeature.register();

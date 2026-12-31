@@ -37,6 +37,16 @@ public class ChorusMealItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
+        if (state.is(ModItems.VOID_SLUDGE)) { // grows a Sludge Spike on top
+            if (!level.isEmptyBlock(pos.above())) return InteractionResult.PASS;
+            if (!level.isClientSide()) {
+                level.setBlock(pos.above(), ModItems.SLUDGE_SPIKES.defaultBlockState(), 3);
+                level.levelEvent(1505, pos.above(), 15);
+                stack.shrink(1);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
         if (state.is(Blocks.NETHER_WART)) { // normal bone meal ignores it
             if (state.getValue(NetherWartBlock.AGE) >= 3) return InteractionResult.PASS;
             if (!level.isClientSide()) {

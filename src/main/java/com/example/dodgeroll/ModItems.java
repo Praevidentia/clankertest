@@ -133,7 +133,7 @@ public final class ModItems {
     }, BlockBehaviour.Properties.of()
             .strength(12.5F, 6.0F).sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops());
     public static final Block VOID_SLUDGE = registerTerrain("void_sludge", VoidSludgeBlock::new,
-            BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.MUD));
+            BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.MUD).dynamicShape());
     public static final Block SLUDGE_SPIKES = registerTerrain("sludge_spikes", SludgeSpikesBlock::new,
             BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.MUD).noOcclusion().randomTicks());
 

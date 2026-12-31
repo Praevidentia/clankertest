@@ -1,6 +1,8 @@
 {
  "values": [
   "dodgeroll:parium_block",
-  "dodgeroll:void_crystal_block"
+  "dodgeroll:void_crystal_block",
+  "dodgeroll:sapphire_ore",
+  "dodgeroll:deepslate_sapphire_ore"
  ]
 }

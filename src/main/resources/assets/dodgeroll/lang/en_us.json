@@ -33,5 +33,14 @@
  "item.dodgeroll.chorus_meal": "Chorus Meal",
  "item.dodgeroll.decimator": "Decimator",
  "item.dodgeroll.overcharged_void_crystal": "Overcharged Void Crystal",
- "item.dodgeroll.void_pickaxe": "Void Pickaxe"
+ "item.dodgeroll.void_pickaxe": "Void Pickaxe",
+ "block.dodgeroll.sapphire_ore": "Sapphire Ore",
+ "block.dodgeroll.deepslate_sapphire_ore": "Deepslate Sapphire Ore",
+ "item.dodgeroll.sapphire": "Sapphire",
+ "item.dodgeroll.refined_sapphire": "Refined Sapphire",
+ "item.dodgeroll.copper_helmet_sapphire": "Sapphire Copper Helmet",
+ "item.dodgeroll.iron_helmet_sapphire": "Sapphire Iron Helmet",
+ "item.dodgeroll.golden_helmet_sapphire": "Sapphire Golden Helmet",
+ "item.dodgeroll.diamond_helmet_sapphire": "Sapphire Diamond Helmet",
+ "item.dodgeroll.netherite_helmet_sapphire": "Sapphire Netherite Helmet"
 }
