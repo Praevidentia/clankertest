@@ -1,5 +1,7 @@
 package com.example.dodgeroll;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -10,17 +12,23 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoublePlantBlock;
@@ -28,7 +36,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
 
-/** Below half health the Wither slams into the ground, summons skeletons and blights the land. */
+/**
+ * The Wither's extra behavior. Above half health it blasts nearby players with soul fire;
+ * below half it slams, summons skeletons, blights the land and throws faster, blighting skulls.
+ */
 final class WitherSlam {
     private static final int REPEAT_TICKS = 30 * 20;  // time between slams
     private static final int RISE_TICKS = 12;
@@ -44,6 +55,20 @@ final class WitherSlam {
     private static final Map<LivingEntity, Slam> SLAMS = new HashMap<>();
     private static final Map<LivingEntity, Long> NEXT = new HashMap<>();
 
+    private static final int BLAST_COOLDOWN = 10 * 20;
+    private static final double BLAST_TRIGGER = 6;    // how close a player has to get
+    private static final int FIRE_REACH = 5;          // 11 x 11 x 11
+    private static final int FIRE_TICKS = 8 * 20;     // how long the soul fire stays
+    private static final int CHARGE_TICKS = 220;      // the vanilla summoning charge-up
+    private static final double SKULL_SPEED = 2.2;
+
+    private static final Map<LivingEntity, Integer> CHARGING = new HashMap<>();
+    private static final Map<LivingEntity, Long> NEXT_BLAST = new HashMap<>();
+    private static final Map<Projectile, Vec3[]> SKULLS = new HashMap<>(); // last position and velocity
+    private static final List<Flame> FLAMES = new ArrayList<>();
+
+    private record Flame(ServerLevel level, BlockPos pos, long until) {}
+
     private static final class Slam {
         int ticks;
         int landed = -1;
@@ -55,21 +80,139 @@ final class WitherSlam {
             for (ServerLevel level : server.getAllLevels()) {
                 for (Entity entity : level.getAllEntities()) {
                     if (entity instanceof LivingEntity wither && wither.isAlive() && isType(wither, "wither")) {
+                        health(level, wither);
+                        soulBlast(level, wither);
                         watch(level, wither);
+                    } else if (entity instanceof Projectile skull && isType(skull, "wither_skull")) {
+                        fastSkull(level, skull);
                     }
                 }
+                skullImpacts(level);
             }
             SLAMS.keySet().removeIf(Entity::isRemoved);
             NEXT.keySet().removeIf(Entity::isRemoved);
+            NEXT_BLAST.keySet().removeIf(Entity::isRemoved);
+            CHARGING.keySet().removeIf(Entity::isRemoved);
+            putOutFlames(false);
         });
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> putOutFlames(true));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             SLAMS.clear();
             NEXT.clear();
+            NEXT_BLAST.clear();
+            CHARGING.clear();
+            SKULLS.clear();
         });
     }
 
     private static boolean isType(Entity entity, String name) {
         return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath().equals(name);
+    }
+
+    /** 450, 600 or 750 health on easy, normal and hard. */
+    private static void health(ServerLevel level, LivingEntity wither) {
+        AttributeInstance max = wither.getAttribute(Attributes.MAX_HEALTH);
+        double target = switch (level.getDifficulty()) {
+            case EASY -> 450;
+            case HARD -> 750;
+            default -> 600;
+        };
+        if (max != null && max.getBaseValue() != target) {
+            float fraction = wither.getHealth() / wither.getMaxHealth();
+            max.setBaseValue(target);
+            wither.setHealth((float) (fraction * target));
+            // Just summoned: it still has to charge up to the new, higher total.
+            if (wither.tickCount < 40 && fraction < 0.4F) CHARGING.put(wither, CHARGE_TICKS);
+        }
+        Integer left = CHARGING.get(wither);
+        if (left == null) return;
+        // Vanilla heals 220 while charging; this makes up the rest.
+        float extra = (float) Math.max(0, wither.getMaxHealth() * 2 / 3 - 220) / CHARGE_TICKS;
+        wither.setHealth(Math.min(wither.getMaxHealth(), wither.getHealth() + extra));
+        if (left <= 1) CHARGING.remove(wither);
+        else CHARGING.put(wither, left - 1);
+    }
+
+    /** First phase: getting too close sets off a burst of soul fire. */
+    private static void soulBlast(ServerLevel level, LivingEntity wither) {
+        if (wither.tickCount < CHARGE_TICKS || CHARGING.containsKey(wither)
+                || wither.getHealth() <= wither.getMaxHealth() / 2
+                || level.getGameTime() < NEXT_BLAST.getOrDefault(wither, 0L)) return;
+        List<ServerPlayer> close = level.players().stream()
+                .filter(p -> p.isAlive() && !p.isCreative() && !p.isSpectator()
+                        && p.distanceTo(wither) <= BLAST_TRIGGER)
+                .toList();
+        if (close.isEmpty()) return;
+        NEXT_BLAST.put(wither, level.getGameTime() + BLAST_COOLDOWN);
+
+        Vec3 middle = wither.getBoundingBox().getCenter();
+        FinisherEffects.sound(level, middle, "entity.blaze.shoot", 0.5F);
+        // Points spread evenly over a sphere, in three shells.
+        for (int i = 0; i < 300; i++) {
+            double y = 1 - 2 * (i + 0.5) / 300;
+            double ring = Math.sqrt(1 - y * y);
+            double angle = i * 2.39996;
+            double radius = 2 + 1.75 * (i % 3);
+            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, middle.x + Math.cos(angle) * ring * radius,
+                    middle.y + y * radius, middle.z + Math.sin(angle) * ring * radius, 1, 0, 0, 0, 0.02);
+        }
+
+        for (ServerPlayer player : close) {
+            Vec3 away = player.position().subtract(wither.position()).multiply(1, 0, 1);
+            away = away.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : away.normalize();
+            player.setDeltaMovement(away.x * 2.0, 0.8, away.z * 2.0);
+            player.syncVelocity = true;
+            player.igniteForSeconds(6);
+        }
+
+        BlockPos center = wither.blockPosition();
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-FIRE_REACH, -FIRE_REACH, -FIRE_REACH),
+                center.offset(FIRE_REACH, FIRE_REACH, FIRE_REACH))) {
+            if (!level.isEmptyBlock(pos)
+                    || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) continue;
+            // No neighbor updates, so it can sit on any block until we remove it.
+            level.setBlock(pos, Blocks.SOUL_FIRE.defaultBlockState(), 2 | 16);
+            FLAMES.add(new Flame(level, pos.immutable(), level.getGameTime() + FIRE_TICKS));
+        }
+    }
+
+    private static void putOutFlames(boolean all) {
+        FLAMES.removeIf(flame -> {
+            if (!all && flame.level().getGameTime() < flame.until()) return false;
+            if (flame.level().getBlockState(flame.pos()).is(Blocks.SOUL_FIRE)) {
+                flame.level().setBlock(flame.pos(), Blocks.AIR.defaultBlockState(), 2 | 16);
+            }
+            return true;
+        });
+    }
+
+    /** Second phase skulls are kept at high speed and remembered for their impact. */
+    private static void fastSkull(ServerLevel level, Projectile skull) {
+        if (!SKULLS.containsKey(skull)) {
+            if (!(skull.getOwner() instanceof LivingEntity owner) || !isType(owner, "wither")
+                    || owner.getHealth() > owner.getMaxHealth() / 2
+                    || !owner.getAttachedOrElse(ARMED, false)) return;
+        }
+        Vec3 velocity = skull.getDeltaMovement();
+        if (velocity.lengthSqr() > 1.0E-4) {
+            velocity = velocity.normalize().scale(SKULL_SPEED);
+            skull.setDeltaMovement(velocity);
+            skull.syncVelocity = true;
+        }
+        SKULLS.put(skull, new Vec3[] {skull.position(), velocity});
+    }
+
+    private static void skullImpacts(ServerLevel level) {
+        SKULLS.entrySet().removeIf(entry -> {
+            Projectile skull = entry.getKey();
+            if (skull.level() != level || !skull.isRemoved()) return false;
+            Vec3 from = entry.getValue()[0];
+            if (!level.isLoaded(BlockPos.containing(from))) return true;
+            Vec3 hit = level.clip(new ClipContext(from, from.add(entry.getValue()[1].scale(1.5)),
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, skull)).getLocation();
+            blight(level, BlockPos.containing(hit), 1); // 3 x 3 x 3
+            return true;
+        });
     }
 
     private static void watch(ServerLevel level, LivingEntity wither) {
@@ -127,20 +270,26 @@ final class WitherSlam {
         FinisherEffects.sound(level, Vec3.atCenterOf(center), "entity.generic.explode", 0.7F);
         level.sendParticles(ParticleTypes.EXPLOSION, center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5,
                 12, 2.0, 0.5, 2.0, 0);
-        blight(level, center);
+        blight(level, center, REACH);
         summon(level, wither, center);
     }
 
-    private static void blight(ServerLevel level, BlockPos center) {
+    private static void blight(ServerLevel level, BlockPos center, int reach) {
+        // Trees are torn apart.
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-reach, -reach, -reach),
+                center.offset(reach, reach, reach))) {
+            BlockState state = level.getBlockState(pos);
+            if (state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS)) level.destroyBlock(pos, true);
+        }
         // Soil first, so the new plants have something to stand on.
-        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-REACH, -REACH, -REACH),
-                center.offset(REACH, REACH, REACH))) {
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-reach, -reach, -reach),
+                center.offset(reach, reach, reach))) {
             if (level.getBlockState(pos).is(Blocks.GRASS_BLOCK)) {
                 level.setBlock(pos, Blocks.COARSE_DIRT.defaultBlockState(), 2 | 16);
             }
         }
-        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-REACH, -REACH, -REACH),
-                center.offset(REACH, REACH, REACH))) {
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-reach, -reach, -reach),
+                center.offset(reach, reach, reach))) {
             BlockState state = level.getBlockState(pos);
             Block replacement;
             if (state.is(Blocks.SHORT_GRASS)) replacement = Blocks.SHORT_DRY_GRASS;
