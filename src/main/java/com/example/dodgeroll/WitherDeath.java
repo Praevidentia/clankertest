@@ -98,8 +98,6 @@ final class WitherDeath {
 
         // The blast is all show, so it can't destroy the drops or your base.
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, middle.x, middle.y, middle.z, 6, 1.5, 1.5, 1.5, 0);
-        FinisherEffects.sound(level, middle, "entity.generic.explode", 0.6F);
-        FinisherEffects.sound(level, middle, "entity.wither.death", 1.0F);
         send(level, wither, 1, 64);
 
         if (wither instanceof Mob mob) mob.setNoAi(false);

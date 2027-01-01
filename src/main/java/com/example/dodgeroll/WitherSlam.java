@@ -23,6 +23,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -69,6 +70,20 @@ final class WitherSlam {
 
     private record Flame(ServerLevel level, BlockPos pos, long until) {}
 
+    private static final int ABSORB_COOLDOWN = 15 * 20;
+    private static final int ABSORB_MIN_AGE = 8 * 20;    // fresh skeletons get to fight first
+    private static final int ABSORB_TICKS = 40;          // time to be dragged in
+    private static final float ABSORB_HEAL = 25;         // per skeleton
+    private static final double ABSORB_RANGE = 24;
+
+    private static final Map<LivingEntity, Long> NEXT_ABSORB = new HashMap<>();
+    private static final Map<Mob, Absorb> ABSORBING = new HashMap<>();
+
+    private static final class Absorb {
+        LivingEntity wither;
+        int ticks;
+    }
+
     private static final class Slam {
         int ticks;
         int landed = -1;
@@ -84,25 +99,33 @@ final class WitherSlam {
                         health(level, wither);
                         soulBlast(level, wither);
                         watch(level, wither);
+                        startAbsorbing(level, wither);
                     } else if (entity instanceof Projectile skull && isType(skull, "wither_skull")) {
                         fastSkull(level, skull);
                     }
                 }
                 skullImpacts(level);
+                absorb(level);
             }
             SLAMS.keySet().removeIf(Entity::isRemoved);
             NEXT.keySet().removeIf(Entity::isRemoved);
             NEXT_BLAST.keySet().removeIf(Entity::isRemoved);
+            NEXT_ABSORB.keySet().removeIf(Entity::isRemoved);
             CHARGING.keySet().removeIf(Entity::isRemoved);
             putOutFlames(false);
         });
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> putOutFlames(true));
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            putOutFlames(true);
+            ABSORBING.keySet().forEach(skeleton -> skeleton.setNoAi(false));
+            ABSORBING.clear();
+        });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             SLAMS.clear();
             NEXT.clear();
             NEXT_BLAST.clear();
             CHARGING.clear();
             SKULLS.clear();
+            NEXT_ABSORB.clear();
         });
     }
 
@@ -213,6 +236,56 @@ final class WitherSlam {
             Vec3 hit = level.clip(new ClipContext(from, from.add(entry.getValue()[1].scale(1.5)),
                     ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, skull)).getLocation();
             blight(level, BlockPos.containing(hit), 1); // 3 x 3 x 3
+            return true;
+        });
+    }
+
+    /** Phase two: drags nearby Wither Skeletons in to heal, never past half health. */
+    private static void startAbsorbing(ServerLevel level, LivingEntity wither) {
+        if (!wither.getAttachedOrElse(ARMED, false) || SLAMS.containsKey(wither)
+                || wither.getHealth() >= wither.getMaxHealth() / 2 - 1
+                || level.getGameTime() < NEXT_ABSORB.getOrDefault(wither, 0L)) return;
+
+        List<Mob> skeletons = level.getEntitiesOfClass(Mob.class, wither.getBoundingBox().inflate(ABSORB_RANGE),
+                e -> isType(e, "wither_skeleton") && e.isAlive() && e.tickCount >= ABSORB_MIN_AGE
+                        && !ABSORBING.containsKey(e));
+        if (skeletons.isEmpty()) return;
+        NEXT_ABSORB.put(wither, level.getGameTime() + ABSORB_COOLDOWN);
+        FinisherEffects.sound(level, wither.position(), "entity.wither.ambient", 1.4F);
+        for (Mob skeleton : skeletons) {
+            Absorb absorb = new Absorb();
+            absorb.wither = wither;
+            skeleton.setNoAi(true);
+            ABSORBING.put(skeleton, absorb);
+        }
+    }
+
+    private static void absorb(ServerLevel level) {
+        ABSORBING.entrySet().removeIf(entry -> {
+            Mob skeleton = entry.getKey();
+            if (skeleton.level() != level) return skeleton.isRemoved();
+            Absorb absorb = entry.getValue();
+            LivingEntity wither = absorb.wither;
+            // Killing the skeleton on the way denies the heal.
+            if (!skeleton.isAlive() || skeleton.isRemoved()) return true;
+            if (!wither.isAlive() || wither.isRemoved() || WitherDeath.isDying(wither)) {
+                skeleton.setNoAi(false);
+                return true;
+            }
+
+            Vec3 from = skeleton.position();
+            Vec3 to = wither.getBoundingBox().getCenter().add(0, -1, 0);
+            int left = ABSORB_TICKS - absorb.ticks++;
+            Vec3 next = from.add(to.subtract(from).scale(1.0 / Math.max(1, left)));
+            skeleton.teleportTo(next.x, next.y, next.z);
+            level.sendParticles(ParticleTypes.SOUL, next.x, next.y + 1.2, next.z, 2, 0.2, 0.5, 0.2, 0.02);
+
+            if (left > 1 && from.distanceTo(to) > 1.5) return false;
+            float half = wither.getMaxHealth() / 2;
+            if (wither.getHealth() < half) wither.setHealth(Math.min(half, wither.getHealth() + ABSORB_HEAL));
+            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, to.x, to.y + 1, to.z, 20, 0.5, 0.5, 0.5, 0.05);
+            FinisherEffects.sound(level, to, "entity.wither.shoot", 0.5F);
+            skeleton.discard();
             return true;
         });
     }

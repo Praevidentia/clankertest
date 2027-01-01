@@ -8,5 +8,10 @@
   "sounds": [
    "dodgeroll:decimatorovercharge"
   ]
+ },
+ "wither_death": {
+  "sounds": [
+   "dodgeroll:witherdeath"
+  ]
  }
 }

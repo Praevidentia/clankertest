@@ -11,6 +11,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.util.RandomSource;
@@ -20,6 +22,7 @@ import net.minecraft.world.phys.Vec3;
 /** Light beams and tilt while the Wither dies, then the white flash and screen shake. */
 public final class WitherDeathClient {
     private static final int BEAMS = 28;
+    private static final SoundEvent DEATH_SOUND = SoundEvent.createVariableRangeEvent(DodgeRoll.id("wither_death"));
     private static final int WHITE_TICKS = 12;  // fully white
     private static final int FADE_TICKS = 60;   // fading back in, still shaking
 
@@ -33,6 +36,7 @@ public final class WitherDeathClient {
             } else {
                 DYING.remove(payload.entityId());
                 flashStart = ticks;
+                context.client().getSoundManager().play(SimpleSoundInstance.forUI(DEATH_SOUND, 1.0F, 1.0F));
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
