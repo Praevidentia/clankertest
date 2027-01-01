@@ -6,6 +6,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
@@ -21,6 +25,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 public record MeteorStrikeFeature() implements Feature {
     static final MapCodec<MeteorStrikeFeature> CODEC = MapCodec.unit(new MeteorStrikeFeature());
     private static final int CHANCE = 400; // chunks
+    private static final float BLASTED_CHANCE = 0.25F;
 
     @Override
     public MapCodec<MeteorStrikeFeature> codec() {
@@ -73,7 +78,10 @@ public record MeteorStrikeFeature() implements Feature {
         }
 
         veins(level, random, biome, cx, cz, groundY, radius, depth);
-        meteor(level, random, new BlockPos(cx, groundY - depth + 2, cz));
+        // Some strikes were already blasted apart: no rubies, just what the miners left behind.
+        boolean blasted = random.nextFloat() < BLASTED_CHANCE;
+        meteor(level, random, new BlockPos(cx, groundY - depth + 2, cz), blasted);
+        if (blasted) leftovers(level, random, cx, cz, radius, nether);
         return true;
     }
 
@@ -149,12 +157,58 @@ public record MeteorStrikeFeature() implements Feature {
         }
     }
 
-    private void meteor(WorldGenLevel level, RandomSource random, BlockPos center) {
+    /** TNT piles and supply barrels around the crater, and sometimes a dud inside it. */
+    private void leftovers(WorldGenLevel level, RandomSource random, int cx, int cz, int radius, boolean nether) {
+        int piles = 2 + random.nextInt(2);
+        for (int i = 0; i < piles; i++) {
+            BlockPos pos = around(level, random, cx, cz, radius * 0.9, nether);
+            if (pos == null) continue;
+            level.setBlock(pos, Blocks.TNT.defaultBlockState(), 2);
+            if (random.nextBoolean()) level.setBlock(pos.east(), Blocks.TNT.defaultBlockState(), 2);
+            if (random.nextBoolean()) level.setBlock(pos.above(), Blocks.TNT.defaultBlockState(), 2);
+        }
+        int barrels = 2 + random.nextInt(2);
+        for (int i = 0; i < barrels; i++) {
+            BlockPos pos = around(level, random, cx, cz, radius * 0.85, nether);
+            if (pos == null) continue;
+            level.setBlock(pos, Blocks.BARREL.defaultBlockState(), 2);
+            if (level.getBlockEntity(pos) instanceof Container barrel) {
+                stock(barrel, random, Items.GUNPOWDER, 3, 8);
+                stock(barrel, random, Items.SAND, 4, 12);
+                stock(barrel, random, Items.FLINT, 1, 4);
+                stock(barrel, random, Items.IRON_NUGGET, 3, 9);
+            }
+        }
+        if (random.nextBoolean()) {
+            BlockPos pos = around(level, random, cx, cz, radius * 0.5, nether);
+            if (pos != null) level.setBlock(pos, Blocks.TNT.defaultBlockState(), 2);
+        }
+    }
+
+    /** A spot on the ground at this distance from the center. */
+    private BlockPos around(WorldGenLevel level, RandomSource random, int cx, int cz, double distance,
+            boolean nether) {
+        double angle = random.nextDouble() * Math.PI * 2;
+        int x = cx + (int) Math.round(Math.cos(angle) * Math.min(distance, 14));
+        int z = cz + (int) Math.round(Math.sin(angle) * Math.min(distance, 14));
+        int y = ground(level, x, z, nether);
+        return y <= level.getMinY() + 1 ? null : new BlockPos(x, y + 1, z);
+    }
+
+    private void stock(Container barrel, RandomSource random, Item item, int min, int max) {
+        int slot = random.nextInt(barrel.getContainerSize());
+        while (!barrel.getItem(slot).isEmpty()) slot = (slot + 1) % barrel.getContainerSize();
+        barrel.setItem(slot, new ItemStack(item, min + random.nextInt(max - min + 1)));
+    }
+
+    private void meteor(WorldGenLevel level, RandomSource random, BlockPos center, boolean blasted) {
         double radius = 3.5 + random.nextDouble();
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-5, -5, -5), center.offset(5, 5, 5))) {
             if (Math.sqrt(pos.distSqr(center)) > radius + random.nextDouble() * 0.7) continue;
+            if (blasted && random.nextFloat() < 0.65F) continue; // only scattered chunks remain
             level.setBlock(pos, ModItems.METEORITE.defaultBlockState(), 2);
         }
+        if (blasted) return;
         // A few ruby deposits hidden near the core.
         int rubies = 3 + random.nextInt(3);
         for (int i = 0; i < rubies; i++) {

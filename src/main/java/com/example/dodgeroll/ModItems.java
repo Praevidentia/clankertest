@@ -178,7 +178,8 @@ public final class ModItems {
     public static final Item UNREFINED_RUBY = register("unrefined_ruby", Item::new, new Item.Properties());
     public static final Item RUBY = register("ruby", Item::new, new Item.Properties());
     public static final Block METEORITE = registerTerrain("meteorite", Block::new, BlockBehaviour.Properties.of()
-            .strength(50.0F, 1200.0F).sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops());
+            .strength(50.0F, 0.5F).sound(SoundType.DEEPSLATE) // hard to mine, easy to blow up
+            .requiresCorrectToolForDrops());
     public static final Block RUBY_BLOCK = registerTerrain("ruby_block", Block::new, BlockBehaviour.Properties.of()
             .strength(5.0F, 6.0F).sound(SoundType.AMETHYST).requiresCorrectToolForDrops());
     public static final Block UNREFINED_RUBY_BLOCK = registerTerrain("unrefined_ruby_block", props -> new Block(props) {
@@ -186,7 +187,7 @@ public final class ModItems {
         protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
             return List.of(new ItemStack(UNREFINED_RUBY, 4 + params.getLevel().getRandom().nextInt(2)));
         }
-    }, BlockBehaviour.Properties.of().strength(5.0F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    }, BlockBehaviour.Properties.of().strength(5.0F, 1200.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
 
     static void register() {
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(tab -> {
