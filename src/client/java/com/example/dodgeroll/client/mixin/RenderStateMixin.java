@@ -12,6 +12,10 @@ public class RenderStateMixin implements FinisherState {
     @Unique private float dodgeroll$swing = -1;
     @Unique private boolean dodgeroll$headless;
     @Unique private int dodgeroll$kind;
+    @Unique private float dodgeroll$tilt;
+
+    @Override public float dodgeroll$tilt() { return dodgeroll$tilt; }
+    @Override public void dodgeroll$setTilt(float tilt) { dodgeroll$tilt = tilt; }
 
     @Override public float dodgeroll$swing() { return dodgeroll$swing; }
     @Override public boolean dodgeroll$headless() { return dodgeroll$headless; }

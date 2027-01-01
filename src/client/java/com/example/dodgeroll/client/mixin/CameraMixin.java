@@ -3,6 +3,7 @@ package com.example.dodgeroll.client.mixin;
 import com.example.dodgeroll.client.DodgeRollClient;
 import com.example.dodgeroll.FinisherType;
 import com.example.dodgeroll.client.FinisherClient;
+import com.example.dodgeroll.client.WitherDeathClient;
 import net.minecraft.util.Mth;
 
 import net.minecraft.client.Camera;
@@ -27,6 +28,11 @@ public abstract class CameraMixin {
     @Inject(method = "alignWithEntity(F)V", at = @At("TAIL"))
     private void dodgeroll$roll(float partialTick, CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
+        float shake = WitherDeathClient.shake(partialTick);
+        if (shake > 0 && entity != null) {
+            double time = System.currentTimeMillis() / 1000.0;
+            setRotation(yRot + shake * (float) Math.sin(time * 47), xRot + shake * (float) Math.sin(time * 61));
+        }
         if (entity != client.player || entity == null || !client.options.getCameraType().isFirstPerson()) return;
 
         // Finisher: the view winds to the right, then whips left with the swing.

@@ -2,6 +2,7 @@ package com.example.dodgeroll.client.mixin;
 
 import com.example.dodgeroll.client.FinisherClient;
 import com.example.dodgeroll.client.FinisherState;
+import com.example.dodgeroll.client.WitherDeathClient;
 
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -20,5 +21,6 @@ public class LivingRendererMixin {
         ((FinisherState) state).dodgeroll$set(
                 FinisherClient.swing(entity.getId(), partialTick), FinisherClient.headless(entity.getId()),
                 FinisherClient.kind(entity.getId()).ordinal());
+        ((FinisherState) state).dodgeroll$setTilt(WitherDeathClient.tilt(entity.getId(), partialTick));
     }
 }

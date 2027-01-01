@@ -43,6 +43,7 @@ public class DodgeRoll implements ModInitializer {
         Sapphires.register();
         RubyGear.register();
         WitherSlam.register();
+        WitherDeath.register();
         FairyCircles.register();
         TotemPoles.register();
         PayloadTypeRegistry.clientboundPlay().register(BeamPayload.TYPE, BeamPayload.CODEC);

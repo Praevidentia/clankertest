@@ -79,7 +79,8 @@ final class WitherSlam {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerLevel level : server.getAllLevels()) {
                 for (Entity entity : level.getAllEntities()) {
-                    if (entity instanceof LivingEntity wither && wither.isAlive() && isType(wither, "wither")) {
+                    if (entity instanceof LivingEntity wither && wither.isAlive() && isType(wither, "wither")
+                            && !WitherDeath.isDying(wither)) {
                         health(level, wither);
                         soulBlast(level, wither);
                         watch(level, wither);
@@ -190,6 +191,7 @@ final class WitherSlam {
     private static void fastSkull(ServerLevel level, Projectile skull) {
         if (!SKULLS.containsKey(skull)) {
             if (!(skull.getOwner() instanceof LivingEntity owner) || !isType(owner, "wither")
+                    || WitherDeath.isDying(owner) // the death spray behaves normally
                     || owner.getHealth() > owner.getMaxHealth() / 2
                     || !owner.getAttachedOrElse(ARMED, false)) return;
         }

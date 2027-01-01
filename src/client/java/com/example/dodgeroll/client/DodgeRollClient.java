@@ -37,6 +37,7 @@ public class DodgeRollClient implements ClientModInitializer {
         WallRun.register();
         ParryFlash.register();
         ForceField.register();
+        WitherDeathClient.register();
         HauntingEyes.register();
         BeamRenderer.register();
         KeyMapping.Category category = KeyMapping.Category.register(DodgeRoll.id("main"));
