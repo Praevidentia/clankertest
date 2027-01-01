@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "dodgeroll:ruby"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "dodgeroll:ruby"
+   }
+  ]
+ }
+}

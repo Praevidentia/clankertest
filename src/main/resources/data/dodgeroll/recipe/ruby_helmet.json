@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  "RRR",
+  "R R"
+ ],
+ "key": {
+  "R": "dodgeroll:ruby"
+ },
+ "result": {
+  "id": "dodgeroll:ruby_helmet"
+ }
+}

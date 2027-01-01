@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "SS",
+  "SS"
+ ],
+ "key": {
+  "S": "dodgeroll:sludge_spikes"
+ },
+ "result": {
+  "id": "dodgeroll:void_sludge"
+ }
+}

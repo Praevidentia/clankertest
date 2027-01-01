@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "XXX",
+  "XXX",
+  "XXX"
+ ],
+ "key": {
+  "X": "dodgeroll:ruby"
+ },
+ "result": {
+  "id": "dodgeroll:ruby_block"
+ }
+}

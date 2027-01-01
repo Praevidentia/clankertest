@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  "RR",
+  " S",
+  " S"
+ ],
+ "key": {
+  "R": "dodgeroll:ruby",
+  "S": "minecraft:stick"
+ },
+ "result": {
+  "id": "dodgeroll:ruby_hoe"
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:block/cube_all",
+ "textures": {
+  "all": "dodgeroll:block/budding_chorus_wart_block"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "PPP"
+ ],
+ "key": {
+  "P": "dodgeroll:chorus_planks"
+ },
+ "result": {
+  "id": "dodgeroll:chorus_slab",
+  "count": 6
+ }
+}

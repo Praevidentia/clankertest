@@ -1,0 +1,12 @@
+{
+ "parry": {
+  "sounds": [
+   "dodgeroll:parry"
+  ]
+ },
+ "decimator_overcharge": {
+  "sounds": [
+   "dodgeroll:decimatorovercharge"
+  ]
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "dodgeroll:parium_block"
+ ],
+ "result": {
+  "id": "dodgeroll:parium",
+  "count": 9
+ }
+}
