@@ -1,6 +1,0 @@
-{
- "parent": "minecraft:block/cube_all",
- "textures": {
-  "all": "dodgeroll:block/unrefined_ruby_block"
- }
-}

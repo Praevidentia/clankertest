@@ -1,6 +1,0 @@
-{
- "parent": "minecraft:block/cross",
- "textures": {
-  "cross": "dodgeroll:block/chorus_buds_stage1"
- }
-}

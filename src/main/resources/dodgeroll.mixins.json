@@ -1,7 +1,0 @@
-{
-  "required": true,
-  "package": "com.example.dodgeroll.mixin",
-  "compatibilityLevel": "JAVA_25",
-  "mixins": ["ProjectileInvoker", "LivingEntityInvoker"],
-  "injectors": { "defaultRequire": 1 }
-}

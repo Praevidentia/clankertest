@@ -1,7 +1,0 @@
-{
- "parent": "minecraft:block/cube_column",
- "textures": {
-  "end": "dodgeroll:block/chorus_log_side",
-  "side": "dodgeroll:block/chorus_log_side"
- }
-}

@@ -1,8 +1,0 @@
-{
- "type": "minecraft:stonecutting",
- "ingredient": "dodgeroll:unrefined_ruby",
- "result": {
-  "id": "dodgeroll:ruby",
-  "count": 1
- }
-}

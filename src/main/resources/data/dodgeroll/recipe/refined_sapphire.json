@@ -1,8 +1,0 @@
-{
- "type": "minecraft:stonecutting",
- "ingredient": "dodgeroll:sapphire",
- "result": {
-  "id": "dodgeroll:refined_sapphire",
-  "count": 1
- }
-}
