@@ -322,7 +322,8 @@ final class ChallengeRifts {
                 effect(mob, MobEffects.STRENGTH, 0);
             }
         }
-        c.level.addFreshEntity(mob);
+        if (!c.level.addFreshEntity(mob)) return;
+        c.mobs.add(mob); // the wave isn't over until every one of these is gone
         c.level.sendParticles(ParticleTypes.REVERSE_PORTAL, mob.getX(), mob.getY() + 1, mob.getZ(),
                 40, 0.3, 0.6, 0.3, 0.1);
     }
