@@ -20,7 +20,7 @@ final class PariumField {
             for (ServerLevel level : server.getAllLevels()) {
                 // Collect first: hitting a shooter can add or remove entities.
                 List<Projectile> caught = new ArrayList<>();
-                for (Entity entity : level.getAllEntities()) {
+                for (Entity entity : Entities.all(level)) {
                     if (entity instanceof Projectile projectile && !projectile.noPhysics
                             && projectile.getDeltaMovement().lengthSqr() >= 0.04
                             && nearParium(level, projectile)) {

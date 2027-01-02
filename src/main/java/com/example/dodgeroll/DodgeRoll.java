@@ -44,6 +44,9 @@ public class DodgeRoll implements ModInitializer {
         RubyGear.register();
         WitherSlam.register();
         WitherDeath.register();
+        Backstab.register();
+        ChallengeRifts.register();
+        DragonFight.register();
         FairyCircles.register();
         TotemPoles.register();
         PayloadTypeRegistry.clientboundPlay().register(BeamPayload.TYPE, BeamPayload.CODEC);

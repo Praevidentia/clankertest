@@ -13,5 +13,18 @@
   "sounds": [
    "dodgeroll:witherdeath"
   ]
+ },
+ "riftshatter": {
+  "sounds": [
+   "dodgeroll:riftshatter"
+  ]
+ },
+ "dragon_theme": {
+  "sounds": [
+   {
+    "name": "dodgeroll:dragon_theme",
+    "stream": true
+   }
+  ]
  }
 }

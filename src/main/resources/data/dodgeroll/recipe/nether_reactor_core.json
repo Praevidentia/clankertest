@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "IDI",
+  "RGR",
+  "IDI"
+ ],
+ "key": {
+  "I": "minecraft:iron_block",
+  "D": "minecraft:diamond_block",
+  "G": "minecraft:gold_ingot",
+  "R": "minecraft:redstone"
+ },
+ "result": {
+  "id": "dodgeroll:nether_reactor_core"
+ }
+}

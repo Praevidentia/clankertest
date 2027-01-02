@@ -37,7 +37,7 @@ final class SludgeSink {
     }
 
     static void tick(ServerLevel level) {
-        for (Entity entity : level.getAllEntities()) {
+        for (Entity entity : Entities.all(level)) {
             if (entity instanceof LivingEntity living
                     && BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath().equals("enderman")
                     && onSludge(level, entity.getX(), entity.getY(), entity.getZ())) {

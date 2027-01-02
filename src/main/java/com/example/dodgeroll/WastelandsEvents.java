@@ -41,7 +41,7 @@ final class WastelandsEvents {
 
     /** Checked here because a block this low never receives the step-on event. */
     private static void spikes(ServerLevel level) {
-        for (Entity entity : level.getAllEntities()) {
+        for (Entity entity : Entities.all(level)) {
             if (entity instanceof LivingEntity living && living.onGround()
                     && level.getBlockState(living.blockPosition()).is(ModItems.SLUDGE_SPIKES)
                     && !VoidSludgeBlock.isEndermite(living)) {

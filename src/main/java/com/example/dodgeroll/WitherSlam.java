@@ -93,7 +93,7 @@ final class WitherSlam {
     static void register() {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerLevel level : server.getAllLevels()) {
-                for (Entity entity : level.getAllEntities()) {
+                for (Entity entity : Entities.all(level)) {
                     if (entity instanceof LivingEntity wither && wither.isAlive() && isType(wither, "wither")
                             && !WitherDeath.isDying(wither)) {
                         health(level, wither);

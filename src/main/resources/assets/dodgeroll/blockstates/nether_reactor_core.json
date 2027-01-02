@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "state=ready": {
+   "model": "dodgeroll:block/nether_reactor_core"
+  },
+  "state=initialized": {
+   "model": "dodgeroll:block/nether_reactor_core_initialized"
+  },
+  "state=deactivated": {
+   "model": "dodgeroll:block/nether_reactor_core_deactivated"
+  }
+ }
+}

@@ -17,7 +17,7 @@ public class VoidPickaxeItem extends Item {
     @Override
     public float getDestroySpeed(ItemStack stack, BlockState state) {
         if (state.is(Blocks.OBSIDIAN) || state.is(Blocks.CRYING_OBSIDIAN) || state.is(Blocks.REINFORCED_DEEPSLATE)
-                || state.is(ModItems.METEORITE) || state.is(ModItems.GRIMSLATE) || state.is(ModItems.RICH_GRIMSLATE)) {
+                || state.is(ModItems.METEORITE) || state.is(ModItems.GLOWING_OBSIDIAN) || state.is(ModItems.GRIMSLATE) || state.is(ModItems.RICH_GRIMSLATE)) {
             return TOUGH_SPEED;
         }
         return super.getDestroySpeed(stack, state);

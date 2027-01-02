@@ -37,6 +37,8 @@ public class DodgeRollClient implements ClientModInitializer {
         WallRun.register();
         ParryFlash.register();
         ForceField.register();
+        ChallengeRiftRenderer.register();
+        DragonClient.register();
         WitherDeathClient.register();
         HauntingEyes.register();
         BeamRenderer.register();

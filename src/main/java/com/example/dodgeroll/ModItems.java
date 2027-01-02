@@ -189,7 +189,26 @@ public final class ModItems {
         }
     }, BlockBehaviour.Properties.of().strength(5.0F, 1200.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
 
+    public static final Block GLOWING_OBSIDIAN = registerTerrain("glowing_obsidian", Block::new,
+            BlockBehaviour.Properties.of().strength(50.0F, 1200.0F).sound(SoundType.STONE)
+                    .lightLevel(state -> 12).requiresCorrectToolForDrops());
+    public static final Block NETHER_REACTOR_CORE = registerTerrain("nether_reactor_core", NetherReactorBlock::new,
+            BlockBehaviour.Properties.of().strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
+
+    // Unbreakable and without an item: rifts only appear on their own (or with /setblock).
+    public static final Block CHALLENGE_RIFT = registerRift();
+
+    private static Block registerRift() {
+        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, DodgeRoll.id("challenge_rift"));
+        return Registry.register(BuiltInRegistries.BLOCK, key, new RiftBlock(BlockBehaviour.Properties.of()
+                .setId(key).strength(-1.0F, 3600000.0F).noCollision().noOcclusion().lightLevel(state -> 10)));
+    }
+
     static void register() {
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(tab -> {
+            tab.accept(NETHER_REACTOR_CORE);
+            tab.accept(GLOWING_OBSIDIAN);
+        });
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(tab -> {
             tab.accept(UNREFINED_RUBY);
             tab.accept(RUBY);

@@ -52,5 +52,8 @@
  "item.dodgeroll.ruby_chestplate": "Ruby Chestplate",
  "item.dodgeroll.ruby_leggings": "Ruby Leggings",
  "item.dodgeroll.ruby_boots": "Ruby Boots",
- "generator.dodgeroll.fantastical": "Fantastical"
+ "generator.dodgeroll.fantastical": "Fantastical",
+ "block.dodgeroll.glowing_obsidian": "Glowing Obsidian",
+ "block.dodgeroll.nether_reactor_core": "Nether Reactor Core",
+ "block.dodgeroll.challenge_rift": "Challenge Rift"
 }
